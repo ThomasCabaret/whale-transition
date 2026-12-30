@@ -90,7 +90,7 @@
 \color{ink}
 \thispagestyle{empty}
 \begin{tcolorbox}[colback=navy,colframe=navy,boxrule=0pt,arc=2.4mm,left=6mm,right=6mm,top=5mm,bottom=5mm]
-{\color{cyan}\sffamily\bfseries\small POPULATION GENETICS\hfill RESEARCH DRAFT\quad 2.1\par}
+{\color{cyan}\sffamily\bfseries\small POPULATION GENETICS\hfill RESEARCH DRAFT\quad 2.2\par}
 \vspace{3mm}
 {\color{white}\fontsize{19.5}{23}\selectfont\bfseries\raggedright
 Is the Land-to-Whale Transition Quantitatively Feasible Under Standard Population Genetics?\par}
@@ -99,10 +99,10 @@ Is the Land-to-Whale Transition Quantitatively Feasible Under Standard Populatio
 \end{tcolorbox}
 
 \answer{Can enough genetic changes accumulate in time?}{
-Yes, under explicit assumptions. In one model of 10,000 adaptive changes, 99\% of model histories finish within \textbf{8.1 million years}. With the same average mutation supply and selective advantage, a different distribution of effects can push that time past \textbf{19 million years}. Fossils constrain the timing. The genetic requirements of early whales remain uncertain.}
+Yes, across a range of model inputs. In the reference case, 99\% of runs complete 10,000 changes within \textbf{8.07 million years}. Reduce both the supply of useful mutations and their selective advantage by 20\% for every change, and the time rises to \textbf{11.57 million years}, still within the 12.5 million years used for comparison. This tests how much the result can vary with the inputs. The historical values remain uncertain.}
 
-\topic{Three ways to distribute the same average effects}
-Imagine that 200 changes can proceed in parallel, but that all must finish before the next set can begin. Repeat this 50 times. How much time would the population need? The bars show the 99th percentile of completion time under three ways of assigning the same average inputs.
+\topic{When can the same averages give different answers?}
+The three bars below compare a different set of scenarios. All require a new mutation for each change. In each of 50 stages, all 200 changes must finish before the next stage begins. Hold the average supply and advantage fixed. What happens if the rarer solutions also give the smallest advantage?
 
 \begin{center}
 \begin{tikzpicture}[x=0.479cm,y=0.94cm,font=\small]
@@ -120,7 +120,7 @@ Imagine that 200 changes can proceed in parallel, but that all must finish befor
 \node[below,font=\footnotesize] at (10,-.1) {Time to 99\% completion (million years)};
 \end{tikzpicture}
 \end{center}
-\figtext{The dashed line compares two fossil ages. The interval is illustrative. All three profiles use the same population size, generation interval and per-base mutation rate. Section 5 gives the paired inputs.}
+\figtext{In the 19.6-million-year example, half the targets in \emph{every} stage combine fewer solutions with weaker selection. Pair those same rare solutions with stronger selection and the time falls to 10.4 million years. The fossil ages set the comparison line. They cannot tell us which pairing applied to early whales (Sections 3 and 5).}
 
 \topic{How to read the test}
 \begin{tabularx}{\linewidth}{@{}P{.23\linewidth}Y@{}}
@@ -213,7 +213,7 @@ Now count backwards from 10,000 distinct requirements. Suppose each useful new c
 \begin{tikzpicture}[font=\small]
 \fill[blue!12] (0,4.35)--(8.1,4.35)--(7.5,3.30)--(.6,3.30)--cycle;
 \draw[dashed,orange,thick] (.6,2.83)--(15.85,2.83);
-\node[fill=white,text=orange!65!black,font=\bfseries\small,inner xsep=7pt] at (8.2,2.83) {What fraction is useful at the right time? Unknown.};
+\node[fill=white,text=orange!65!black,font=\bfseries\small,inner xsep=7pt] at (8.2,2.83) {The useful fraction is unknown. We calculate how many are needed.};
 \fill[teal!15] (.68,2.36)--(7.42,2.36)--(6.7,1.31)--(1.4,1.31)--cycle;
 \fill[navy] (1.48,1.17)--(6.62,1.17)--(6.0,.12)--(2.1,.12)--cycle;
 \node[navy,font=\large\bfseries] at (4.05,3.82) {2.25 trillion};
@@ -361,14 +361,14 @@ Allow half to scale, with later reproduction & 15 & 0.942 & 13.38\\
 \figtext{All rows use the genetic requirements in Section 4. Appendix A explains the age sensitivity test. The age-adjusted rates are scenarios for early whales.}
 
 \vfill
-\limitbox{How much does the deadline matter?}{When the entire rate scales with age, fewer than 1\% of histories finish by 10 Myr, about 12\% by 12.5 Myr and over 99\% by 15 Myr. The fossils alone cannot tell us which clock to use.}
+\limitbox{Does adjusting for parental age change the answer?}{With half the rate scaling with age, 99\% finish within 9.81 Myr. Scaling the entire rate cuts the reference rate by 53\%. Under that assumption, fewer than 1\% finish by 10 Myr, about 12\% by 12.5 Myr and over 99\% by 15 Myr. Modern pedigrees do not determine the scaling fraction for early whales.}
 
 \chapterpage{Finding the boundary}{Which combinations fit the time available?}
 \question{How many alternative solutions would each target need?}{
 Hold the population and the clock fixed. For each value of $s$, we solve for the smallest $B$ that gives at least a 99\% chance of finishing by the deadline. The curves show what the model requires. We can then ask whether independent evidence puts those solutions out of reach.}
 
 \topic{Reference calculation}
-Start with 30,000 diploid individuals, a 10-year generation interval and a 12.5-million-year window. Require 50 successive stages of 200 targets each. Every target requires a new mutation. We multiply the idealized spread time by $C=1.5$ to allow for spatial delay. With $B=300$, $s=0.5\%$ and the modern mutation rate, the median completion time is \textbf{7.73 Myr} and $T_{99}$ is \textbf{8.07 Myr}.
+With the assumptions on page 5, the median completion time is \textbf{7.73 Myr} and $T_{99}$ is \textbf{8.07 Myr}. How much room does that leave? The shaded rectangle lets both $B$ and $s$ vary by up to 20\% in either direction around $B=300$ and $s=0.5\%$, with all other inputs fixed.
 
 \begin{center}
 \begin{tikzpicture}
@@ -379,6 +379,7 @@ Start with 30,000 diploid individuals, a 10-year generation interval and a 12.5-
  tick label style={font=\small},label style={font=\small\bfseries},
  legend style={at={(.985,.97)},anchor=north east,draw=none,fill=white,font=\footnotesize},
  legend cell align=left]
+\path[draw=green!85!black,fill=green,fill opacity=.17,thick] (axis cs:.4,240) rectangle (axis cs:.6,360);
 \addplot[very thick,blue] table[x=s_percent,y=reference,col sep=comma] {feasibility_boundaries.csv};
 \addlegendentry{Reference}
 \addplot[very thick,teal,dashed] table[x=s_percent,y=age_half,col sep=comma] {feasibility_boundaries.csv};
@@ -386,19 +387,18 @@ Start with 30,000 diploid individuals, a 10-year generation interval and a 12.5-
 \addplot[very thick,orange,dashdotted] table[x=s_percent,y=combined,col sep=comma] {feasibility_boundaries.csv};
 \addlegendentry{Age adjustment, 15,000 individuals, 10 Myr}
 \addplot[only marks,mark=*,mark size=3pt,navy] coordinates {(.5,300)};
-\node[anchor=south west,navy,fill=white,inner sep=1pt,font=\footnotesize\bfseries] at (axis cs:.5,300) {Reference point};
 \end{semilogyaxis}
 \end{tikzpicture}
 \end{center}
-\figtext{\textbf{Figure 1.} For each curve, the region above it meets the 99\% criterion when all targets share the plotted values. The vertical scale is logarithmic. The age adjustment uses the second row in Section 3.}
+\figtext{\textbf{Figure 1.} Points above each curve meet the 99\% criterion for equal targets. The rectangle shows a sensitivity test. All of it lies above the blue reference curve, but only part lies above the dashed age-adjusted curve (second row in Section 3). The vertical scale is logarithmic.}
 
 At $s=0.5\%$, the three curves require about \textbf{156, 212 and 566} substitution equivalents per target, respectively. At $B=300$, the first two scenarios pass and the third misses the deadline. In the combined test, $B=700$ and $s=0.8\%$ give $T_{99}=5.43\Myr$.
 
-The available genomic surveys count genes and substitutions on branches of the family tree. They do not measure how many alternative mutations could have solved each problem. We therefore cannot discard the area above these curves or assign it a historical probability from those counts (Appendix A).
+Genomic surveys count changes that occurred. They cannot count all the alternative mutations that could have solved each problem. Those data neither exclude the region above the curves nor establish how likely early whales were to occupy it (Appendix A).
 
 \vfill
-\answer{A sufficient range, even for unequal targets}{
-With half the rate scaling with age, the test still passes if \emph{every} target has $B\ge300$ and $s\ge0.4\%$ within the weak-selection regime. The slowest corner gives $T_{99}\simeq12.26\Myr$. Larger values only shorten waits and spread. Whether every necessary step clears those floors is unknown.}
+\answer{Why the whole rectangle works, even for unequal targets}{
+With the reference clock, assigning \emph{every} target the slowest corner ($B=240$, $s=0.4\%$) gives $T_{99}=11.57\Myr$. Moving any target up or right can only shorten its completion time for the same random draw (Appendix B). Each of the 10,000 targets can therefore sit anywhere in the rectangle. With the age adjustment, $B\ge300$ and $s\ge0.4\%$ still suffice within the weak-selection regime ($12.26\Myr$ at the lower limits).}
 
 \guidepage{Sensitivity of the reference calculation}{Which changes cost the most time?}
 \question{What if the transition required twice as many adaptations?}{
@@ -471,21 +471,25 @@ Unequal target sizes & $(100,0.5\%)$ & $(500,0.5\%)$ & 16.04\\
 \rowcolor{orangelight} Rarer solutions help less & $(150,0.3\%)$ & $(450,0.7\%)$ & \textbf{19.63}\\
 \bottomrule
 \end{tabularx}
-\figtext{The last two rows contain exactly the same sets of target sizes and advantages. Only the pairing changes. Times are rounded numerical estimates.}
+\figtext{The last two rows change only the pairing. The third and fourth rows show that variation in either input alone can also push a scenario past 12.5 Myr. The data in Appendix A do not tell us how frequent these patterns were.}
 
-\topic{What observation would rule out a scenario?}
-Suppose one indispensable change had just one specified solution, with $B=1$ and $s=0.5\%$. Suppose also that no copy existed at the start. Give it the entire 12.5 million years, ignore spread and assume it is useful from the first generation. Even then, its chance of establishing would be only
+\topic{Could one indispensable change decide the test?}
+Compare one possible substitution with two equally accessible alternatives ($B=1$ or $2$, $s=0.5\%$). Assume no copy is present at the start. Allow the full 12.5 million years and ignore time for spread. With the reference population and mutation rate, the probability of at least one establishment is
 \[
-  1-\exp(-\lambda G)\simeq 93.7\%.
+  1-\exp(-\lambda G)\simeq
+  \begin{cases}
+  93.7\% & \text{with one route},\\
+  99.6\% & \text{with two equally useful routes}.
+  \end{cases}
 \]
-This single requirement would rule out 99\% completion for that profile. A particular substitution observed today does not establish that it was the only possible route. The studies in Appendix A identify no such obligation for the transition as a whole.
+These are upper bounds on completing the whole transition under the respective assumptions. One route would put the 99\% benchmark out of reach while leaving establishment quite likely. A second route lifts that particular restriction without guaranteeing timely completion. The studies in Appendix A identify no indispensable change with only one possible route.
 
-\topic{What the comparison establishes}
-A shortfall cannot be inferred by multiplying the fixation probabilities of isolated copies. Repeated origins and parallel changes can make a large number of adaptations fit the available time. They can also leave a strict sequence of rare, weakly favoured changes unfinished.
+\topic{What would support a general time objection?}
+Multiplying single-copy fixation probabilities gives each change just one attempt. To establish a time shortage here, we would need evidence that the required changes leave too few useful attempts or too little time for spread across the biologically available routes.
 
 \vfill
 \answer{Conclusion}{
-Under standard population genetics, some combinations let the population complete the model's 10,000 changes within the time suggested by the fossils. None of the observations reviewed here rules out the entire feasible region. How much of it applies to early whales remains uncertain. The most useful evidence would tell us which steps were indispensable, how many routes could achieve them and how much those routes helped.}
+Repeated mutation and parallel adaptation let the model accommodate 10,000 changes within 12.5 million years across a continuous range of inputs, even with 50 strict stages and no reliance on pre-existing variants. The actual requirements of early whales remain uncertain. The evidence reviewed here does not justify ruling out the transition on grounds of insufficient time or mutation supply alone.}
 \appendix
 \chapterpage{Evidence register\quad 1 / 2}{What constrains the clock and the population?}
 The following entries separate direct observations from transfers between taxa or periods. A scenario value can be useful for sensitivity analysis even when the data give no lower or upper limit for the Eocene population.
@@ -614,7 +618,7 @@ The same 50 rare targets all in the first stage & 9.59 & $>99\%$\\
 \figtext{Only the second row treats some solutions as already established when a stage opens. Their spread takes the same time as for the other targets. The last two rows keep 50 targets at $B=20$ and 9,950 at $B=59{,}980/199$. The same hard steps cost less time when they can proceed together.}
 
 \topic{Where the inference stops}
-The examples test the time budget for a specified architecture. They assume all targets in a stage can coexist, all remain beneficial and all are required. More flexible ordering or recruitment of existing variants could speed completion. A small subset of indispensable weak-effect changes, strong interference or prolonged isolation could delay it. The net direction is unknown.
+All targets in a stage must be compatible, remain beneficial and be required. Relaxing the order or using existing variants could save time. Strong interference or prolonged isolation could add time. We cannot quantify the balance for early whales. The ranges in Section 4 show how much variation the specified model tolerates under its stated assumptions.
 
 \vfill
 \figtext{Reproduction. Run \texttt{python build.py} from the repository root. The program verifies the plot data and numerical checks and writes the scenario inputs, probabilities and quantile intervals to \texttt{build/feasibility\_summary.json}.}

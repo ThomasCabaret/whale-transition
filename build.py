@@ -35,6 +35,7 @@ def check_results():
         "lower_N": 12.63, "greater_cost": 11.37, "greater_depth": 14.89,
         "more_targets": 8.59, "combined_large": 5.43, "floor": 12.26,
         "rare": 19.28, "clustered": 9.59, "half_s": 16.12, "half_B": 12.84,
+        "joint_floor": 11.57,
     }
     for case, expected in reported.items():
         lo, hi = summary["scenarios"][case]["q99_myr"]

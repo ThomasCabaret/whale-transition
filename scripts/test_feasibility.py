@@ -9,6 +9,17 @@ from compute_feasibility import Case, Group, cases, distribution, rates, solve
 
 
 class CompletionTests(unittest.TestCase):
+    def test_joint_range_and_single_target(self):
+        baseline = Case()
+        floor = cases()["joint_floor"]
+        g, = baseline.groups
+        self.assertEqual(floor, replace(baseline, groups=(Group(g.count, .8*g.B, .8*g.s),)))
+        self.assertLess(solve(floor)["q99_gen"][1], baseline.budget)
+        # A bound for establishment only, with the entire time window available.
+        for routes, percent in ((1, 93.7), (2, 99.6)):
+            (_, rate, _), = rates(baseline, (Group(1, routes, g.s),))
+            self.assertAlmostEqual(-100*math.expm1(-rate*baseline.budget), percent, places=1)
+
     def test_one_stage_exact(self):
         for groups in (Case().groups, cases()["paired_easy"].groups):
             case = Case(groups=groups, layers=1)

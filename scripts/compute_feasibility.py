@@ -141,6 +141,8 @@ def cases():
 
     return {
         "reference": a,
+        # Slowest corner when each B and s can vary by +/-20% independently.
+        "joint_floor": replace(a, groups=(Group(200, 240, .004),)),
         "old_profile": replace(a, groups=(Group(100, 300, .005),), window=15),
         "variation_s_mild": replace(a, groups=(Group(100, 300, .004), Group(100, 300, .006))),
         "variation_s_wide": replace(a, groups=(Group(100, 300, .002), Group(100, 300, .008))),

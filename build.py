@@ -27,17 +27,29 @@ def check_results():
         raise SystemExit("Generated curves differ from paper/" + CSV)
 
     summary = json.loads((BUILD / "feasibility_summary.json").read_text(encoding="utf-8"))
-    # Table of stress tests, in the order printed in section 7.
-    reference_ratios = {
-        "baseline": 1.14, "half_time": 0.57, "half_population": 0.66,
-        "double_depth": 0.57, "double_K": 1.09, "no_SGV": 1.09,
-        "double_spatial": 0.91, "half_time_half_population": 0.33,
+    # Printed T99 values, in million years. The last digit is rounded.
+    reported = {
+        "reference": 8.07, "old_profile": 7.55, "variation_s_mild": 9.44,
+        "variation_s_wide": 18.84, "variation_B": 16.04, "paired_hard": 19.63,
+        "paired_easy": 10.37, "age_half": 9.81, "age_all": 13.55, "longer": 13.38,
+        "lower_N": 12.63, "greater_cost": 11.37, "greater_depth": 14.89,
+        "more_targets": 8.59, "combined_large": 5.43, "floor": 12.26,
+        "rare": 19.28, "clustered": 9.59, "half_s": 16.12, "half_B": 12.84,
     }
-    for case, expected in reference_ratios.items():
-        value = summary["stress_tests"][case]["R"]
-        if not math.isclose(value, expected, abs_tol=0.005):
-            raise SystemExit(f"{case}: expected R near {expected}, got {value}")
-    print(f"Verified {len(rows) - 1} curve samples and all eight stress-test ratios.")
+    for case, expected in reported.items():
+        lo, hi = summary["scenarios"][case]["q99_myr"]
+        if not math.isclose((lo + hi) / 2, expected, abs_tol=.005):
+            raise SystemExit(f"{case}: expected T99 near {expected}, got [{lo}, {hi}]")
+    for key, value, tolerance in (
+        ("births", 37.5e9, 1), ("screens_across", 326, .5), ("screens_high", 14, .5),
+        ("width_m", 195, .5), ("snv_per_birth", 60, .5), ("snv_over_window", 2.25e12, .005e12),
+        ("useful_origins_per_target", 100.5, .05), ("useful_origins_all_targets", 1.005e6, 500),
+        ("mean_wait_myr", 4.44, .005), ("mean_spread_myr", 3.30, .005),
+    ):
+        if abs(summary["illustration"][key] - value) > tolerance:
+            raise SystemExit(f"Check the manuscript illustration for {key}")
+    subprocess.run([sys.executable, "-B", ROOT / "scripts" / "test_feasibility.py"], check=True)
+    print(f"Verified {len(rows) - 1} curve samples, {len(reported)} times and distribution checks.")
 
 
 def compile_paper(engine):
@@ -51,8 +63,8 @@ def compile_paper(engine):
                 cwd=BUILD, check=True,
             )
     log = (BUILD / "main.log").read_text(encoding="utf-8", errors="replace")
-    if "undefined references" in log or "undefined citations" in log:
-        raise SystemExit("Unresolved references. Inspect build/main.log.")
+    if any(issue in log for issue in ("undefined references", "undefined citations", "Overfull", "Missing character:")):
+        raise SystemExit("TeX layout or reference issue. Inspect build/main.log.")
     print("Review build/main.pdf before replacing whale-transition.pdf.")
 
 

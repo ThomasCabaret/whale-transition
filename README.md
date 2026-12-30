@@ -1,53 +1,51 @@
 # Is the land-to-whale transition quantitatively feasible under standard population genetics?
 
-**[Read the paper · PDF, 16 pages](whale-transition.pdf)** · [Browse 16 references](REFERENCES.md) · [Inspect the model](scripts/compute_feasibility.py)
+**[Read the paper · draft 2.1, 14 pages](whale-transition.pdf)** · [21 publications](REFERENCES.md) · [Calculation](scripts/compute_feasibility.py)
 
-How much time would a sequence of adaptive changes take if many changes could arise in parallel, while some had to wait for earlier steps? This paper compares the time available for the transition to aquatic life with the time needed in a simplified population-genetic model.
+A rare beneficial variant often disappears. Over many generations a population can produce the same solution again, and different adaptations can proceed at the same time. How much time would a transition take if some changes had to wait for others?
 
-## Reading the result
+## Main result
 
-The model divides available generations by required generations to obtain **R**. A value of 1 marks the boundary where the two times are equal. For the central assumptions, 15 million years at 10 years per generation give 1.5 million generations. The model requires about 1.32 million, giving **R ≈ 1.14**.
+The paper asks how long it takes for 99% of model histories to complete a specified set of changes. In the example below, each of 50 successive stages requires 200 targets. Each target waits for its first established mutation and then incurs a spread time. The next stage opens when the last target finishes.
 
-| Scenario | R | Interpretation under the stated assumptions |
-| --- | ---: | --- |
-| Central profile | 1.14 | The changes fit within the available time. |
-| Twice as many adaptive targets | 1.09 | Most targets can be reached in parallel. |
-| Twice as many sequential steps | 0.57 | The required time doubles. |
-| Half the time and half the population | 0.33 | The required time is about three times the available time. |
+| Assignment of target size and advantage | Time to 99% completion |
+| --- | ---: |
+| Equal targets | 8.07 million years |
+| Rarer solutions have larger advantages | 10.37 million years |
+| Rarer solutions have smaller advantages | 19.63 million years |
 
-The conclusion depends strongly on how many steps must occur in sequence. That number is unknown for ancestral cetaceans. The curves in Figure 1 describe combinations of assumptions that meet the time budget. They do not estimate the probability of the historical transition. Sections 7–8 discuss sensitivity and empirical constraints. Appendices B–E give the equations, evidence and limitations.
+All three have the same mean target size and mean advantage. The last two have identical distributions for each input taken separately. Only the pairing changes. These are conditional scenarios. Neither the distribution of requirements in early whales nor the probability of their actual history is known.
+
+Pages 2–3 follow a single mutation and count births across the population. Pages 4–5 explain the stages and collect the reference assumptions. Pages 6–9 test the fossil dates, mutation rates, number of stages and distribution of effects. The appendices separate empirical constraints from model assumptions and derive the completion-time distribution.
 
 ## Reproduce the calculations
 
-Use Python 3.10 or newer. The model uses only the standard library. Run from the repository root.
+Use Python 3.10+ and NumPy. From the project root, run
 
 ```sh
+python -m pip install -r requirements.txt
 python build.py
 ```
 
-This runs the [original calculation](scripts/compute_feasibility.py), compares all 100 rows with the [plot data](paper/feasibility_boundaries.csv) and checks the eight rounded ratios in section 7. A mismatch stops the build. Results are written to two local files.
+The check regenerates 81 points on each of three curves, verifies 20 reported times and the illustrations on pages 3 and 5, and runs [six distribution tests](scripts/test_feasibility.py). The computation is deterministic and uses a zero-padded FFT to convolve the stage distributions.
 
 | File | Contents |
 | --- | --- |
-| `build/feasibility_boundaries.csv` | Target size B and the threshold selection coefficient for each of three scenarios. The plotted coefficients are percentages. |
-| `build/feasibility_summary.json` | Central assumptions, waiting and spread times, and eight scenarios with thresholds for R = 1. Selection coefficients are fractions, so 0.005 means 0.5%. |
+| [paper/main.tex](paper/main.tex) | Manuscript with an embedded bibliography |
+| [paper/feasibility_boundaries.csv](paper/feasibility_boundaries.csv) | Figure 1. The first column is the advantage in percent. Each remaining column is the target size required in one scenario. |
+| `build/feasibility_summary.json` | The `illustration` field gives the scale, drift and mean duration calculations. The `scenarios` field includes inputs, completion probabilities and quantile intervals. Selection is a fraction. The intervals reflect discretization and tail truncation, not empirical uncertainty. |
+| `build/feasibility_boundaries.csv` | Fresh copy compared with the tracked plot data |
 
-For experiments, edit the parameters in `scripts/compute_feasibility.py` and run `python scripts/compute_feasibility.py` directly. This skips the comparisons with the paper. Neither command changes the archived plot data or the published PDF.
+For exploratory runs, edit `cases()` in the calculation and run `python scripts/compute_feasibility.py`. Each group specifies how many targets in a stage share a target size and a heterozygote advantage. An optional first-stage override tests whether rare targets can progress in parallel.
 
-## Compile the paper
+## Rebuild the PDF
 
-The [LaTeX source](paper/main.tex) and its CSV sit together so that the paper can also be compiled directly from `paper/`. The bibliography is embedded in the source.
+Run `python build.py --pdf tectonic` with Tectonic installed. The first run may download TeX packages. Alternatively run `python build.py --pdf pdflatex` with a full TeX installation. You can also compile the source in `paper/` with the adjacent CSV.
 
-To check the calculations and compile a fresh copy, install Tectonic and run the following command. The first run may download TeX packages.
+Review `build/main.pdf` before updating the tracked PDF. In PowerShell, use `Copy-Item -LiteralPath build/main.pdf -Destination whale-transition.pdf` after review. Local build outputs, TeX intermediates, ZIPs and other PDFs are ignored.
 
-```sh
-python build.py --pdf tectonic
-```
+## Version history
 
-With a full TeX Live or MiKTeX installation, use `python build.py --pdf pdflatex` instead. The source uses TikZ, PGFPlots, tcolorbox, siunitx and multirow, among other packages.
+Draft 2.1 adds three illustrated pages to the draft 2.0 model. Page 3 separates the total mutation supply over a fixed interval from the mean number of useful origins needed without a deadline. Page 5 breaks down the mean completion time. Page 8 shows what changes when the population has to wait for more steps in sequence.
 
-Review `build/main.pdf` before updating the tracked PDF. For example, on Windows use `Copy-Item -LiteralPath build/main.pdf -Destination whale-transition.pdf` after review. Git ignores the build directory, ZIP archives, TeX intermediates and other PDFs.
-
-## Source history
-
-The PDF, source and plot data come from the 6 September 2026 layout revision (`whale_paper_layout_revision.zip`). The paper retains its 3 September version date. The Python script comes from the 3 September archive (`whale_feasibility_paper_release.zip`). Its paths and documentation have been adapted to this repository. Both archives contained identical plot data.
+[The original version](https://github.com/ThomasCabaret/whale-transition/tree/428f2ab5eb64844b89bee639828d87b728605db0) preserves the 6 September 2026 layout revision and the 3 September calculation. It gave each stage a separate waiting allowance. Draft 2.0 uses a single deadline for the sum of stage durations. It includes a comparison with the earlier workload in the `old_profile` scenario. The main example now requires new mutations for every target.

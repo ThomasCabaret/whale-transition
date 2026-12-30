@@ -1,0 +1,930 @@
+\documentclass[10pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=15mm,top=16mm,bottom=17mm]{geometry}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{booktabs,tabularx,array,multirow,longtable}
+\usepackage{multicol}
+\usepackage{siunitx}
+\usepackage{xcolor,colortbl}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,fit,backgrounds,shapes.geometric}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{fillbetween}
+\usepackage[most]{tcolorbox}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{xurl}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{ragged2e}
+
+% ---------- Palette ----------
+\definecolor{ink}{HTML}{17202A}
+\definecolor{navy}{HTML}{15324B}
+\definecolor{blue}{HTML}{2B6F9F}
+\definecolor{cyan}{HTML}{DCEFF7}
+\definecolor{teal}{HTML}{2C7A78}
+\definecolor{green}{HTML}{3E7C59}
+\definecolor{greenlight}{HTML}{E7F3EC}
+\definecolor{gold}{HTML}{C6922E}
+\definecolor{goldlight}{HTML}{FBF2DD}
+\definecolor{orange}{HTML}{C96E2C}
+\definecolor{orangelight}{HTML}{FBEBDD}
+\definecolor{red}{HTML}{A84D46}
+\definecolor{redlight}{HTML}{F8E7E5}
+\definecolor{violet}{HTML}{66528F}
+\definecolor{lightgray}{HTML}{F3F5F7}
+\definecolor{midgray}{HTML}{68727C}
+\definecolor{linegray}{HTML}{D6DCE1}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  citecolor=blue,
+  urlcolor=blue,
+  pdftitle={Is the Land-to-Whale Transition Quantitatively Feasible Under Standard Population Genetics?}
+}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4.2pt}
+\setlist{nosep,leftmargin=1.35em}
+\renewcommand{\arraystretch}{1.16}
+\sisetup{detect-all,group-separator={,},group-minimum-digits=4}
+
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\small\color{midgray}Land-to-whale transition: quantitative feasibility}
+\rhead{\small\color{midgray}Standard population genetics, conservative toy model}
+\cfoot{\small\color{midgray}\thepage}
+\setlength{\headheight}{14pt}
+
+\titleformat{\section}{\Large\bfseries\color{navy}}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\large\bfseries\color{navy}}{\thesubsection}{0.55em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries\color{ink}}{\thesubsubsection}{0.5em}{}
+
+% ---------- Semantic styles ----------
+\newcommand{\anchored}{\colorbox{greenlight}{\textcolor{green}{\textbf{ANCHORED}}}}
+\newcommand{\derived}{\colorbox{cyan}{\textcolor{blue}{\textbf{DERIVED}}}}
+\newcommand{\modelled}{\colorbox{orangelight}{\textcolor{orange}{\textbf{MODELLED}}}}
+\newcommand{\unresolved}{\colorbox{redlight}{\textcolor{red}{\textbf{WEAKLY CONSTRAINED}}}}
+\newcommand{\limdown}{\textcolor{red}{$\downarrow$}}
+\newcommand{\limup}{\textcolor{red}{$\uparrow$}}
+\newcommand{\appref}[2]{\hyperref[#1]{\textsuperscript{[#2]}}}
+\newcommand{\Myr}{\,\mathrm{Myr}}
+\newcommand{\gen}{\,\mathrm{gen}}
+
+\newtcolorbox{questionbox}[1]{
+  enhanced, breakable,
+  colback=navy!4, colframe=navy,
+  colbacktitle=white, coltitle=navy,
+  boxrule=0.8pt, arc=1.4mm,
+  left=3mm,right=3mm,top=2mm,bottom=2mm,
+  lefttitle=2.8mm,righttitle=2.8mm,toptitle=0.7mm,bottomtitle=0.7mm,
+  title={\textbf{Question:} #1},
+  fonttitle=\bfseries\raggedright,
+  before title={\hyphenpenalty=10000\exhyphenpenalty=10000},
+  titlerule=0.6pt
+}
+
+\newtcolorbox{answerbox}[1][]{
+  enhanced, breakable,
+  colback=greenlight, colframe=green,
+  boxrule=0.8pt, arc=1.4mm,
+  left=3mm,right=3mm,top=2mm,bottom=2mm,
+  title={\textbf{Answer}},
+  fonttitle=\bfseries\color{green},
+  #1
+}
+
+\newtcolorbox{cautionbox}[1][]{
+  enhanced, breakable,
+  colback=goldlight, colframe=gold,
+  boxrule=0.8pt, arc=1.4mm,
+  left=3mm,right=3mm,top=2mm,bottom=2mm,
+  title={\textbf{Interpretation guardrail}},
+  fonttitle=\bfseries\color{gold!55!black},
+  #1
+}
+
+\newtcolorbox{resultbox}[1]{
+  enhanced, breakable,
+  colback=cyan!45, colframe=blue,
+  boxrule=0.9pt, arc=1.5mm,
+  left=3mm,right=3mm,top=2.5mm,bottom=2.5mm,
+  title={\textbf{#1}},
+  fonttitle=\bfseries\color{navy}
+}
+
+\newtcolorbox{definitionbox}[1]{
+  enhanced, breakable,
+  colback=lightgray, colframe=linegray,
+  boxrule=0.6pt, arc=1.2mm,
+  left=3mm,right=3mm,top=2mm,bottom=2mm,
+  title={\textbf{Definition: #1}},
+  fonttitle=\bfseries\color{ink}
+}
+
+\begin{document}
+
+% ================================================================
+% ANSWER-FIRST OPENING
+% ================================================================
+\thispagestyle{empty}
+\begin{tcolorbox}[enhanced,colback=navy,colframe=navy,boxrule=0pt,arc=2.8mm,left=7mm,right=7mm,top=5.5mm,bottom=5.5mm]
+{\color{white}\fontsize{18.5}{21.5}\selectfont\bfseries\raggedright Is the Land-to-Whale Transition Quantitatively Feasible Under Standard Population Genetics?\par}
+\vspace{1.5mm}
+{\color{white!86}\large A conservative order-of-magnitude analysis of mutation supply, drift, selection, parallelism and sequential constraints}
+\end{tcolorbox}
+
+\vspace{4mm}
+\begin{tcolorbox}[enhanced,colback=greenlight,colframe=green,boxrule=1.0pt,arc=2mm,left=4mm,right=4mm,top=3mm,bottom=3mm]
+{\large\bfseries\color{green}Short answer: yes.}\quad
+With the central values below, the conservative model requires about
+$1.32\times10^6$ generations while $1.50\times10^6$ are available
+($R\equiv G_{\rm available}/G_{\rm required}\approx1.14$). None of the values used in this central profile is presently contradicted by empirical cetacean evidence, and feasibility persists across several non-extreme trade-offs among the uncertain parameters.
+\end{tcolorbox}
+
+\vspace{2mm}
+{\large\bfseries\color{navy}Central quantitative profile}\par
+\vspace{1mm}
+\small
+\begin{tabularx}{\textwidth}{>{\bfseries}p{0.075\textwidth} X >{\raggedleft\arraybackslash\bfseries}p{0.17\textwidth}}
+\toprule
+Symbol & Meaning & Central value \\
+\midrule
+$T$ & Duration of the terrestrial-to-fully-aquatic transition & $15\Myr$ \\
+$\tau$ & Mean generation time over the interval & $10$ y \\
+$G$ & Number of generations, $T/\tau$ & $1.5\times10^6$ \\
+$N$ & Reproducing population used for mutation supply & $3\times10^4$ \\
+$N_e$ & Effective population used for drift/spread approximations & $3\times10^4$ \\
+$L$ & Haploid genome size & $3\times10^9$ bp \\
+$\mu$ & Germline SNV rate per bp per generation & $1.11\times10^{-8}$ \\
+$K$ & Adaptive genetic changes to be accommodated & $10^4$ \\
+$D$ & Longest mandatory sequential dependency depth & $50$ \\
+$B$ & Effective mutational target size per adaptive target & $300$ \\
+$s$ & Mean selective advantage of an accessible beneficial solution & $0.50\%$ \\
+$q_{\rm SGV}$ & Fraction recruitable from standing genetic variation & $50\%$ \\
+$C_{\rm spatial}$ & Multiplicative slowdown for spatial spread & $1.5\times$ \\
+\bottomrule
+\end{tabularx}
+\normalsize
+
+\vspace{3mm}
+\begin{center}
+\begin{tikzpicture}[node distance=4mm]
+\node[draw=blue,very thick,rounded corners=2mm,fill=cyan!55,minimum width=0.29\textwidth,minimum height=18mm,align=center] (a)
+{\Large\bfseries $1.5\times10^6$\\[-1mm]\normalsize generations available\\[-1mm]\scriptsize from $15$ Myr / $10$ y};
+\node[draw=teal,very thick,rounded corners=2mm,fill=greenlight,minimum width=0.29\textwidth,minimum height=18mm,align=center,right=of a] (b)
+{\Large\bfseries $\sim10^3$\\[-1mm]\normalsize SNV origins / coordinate\\[-1mm]\scriptsize across the full population-time volume};
+\node[draw=green,very thick,rounded corners=2mm,fill=greenlight,minimum width=0.29\textwidth,minimum height=18mm,align=center,right=of b] (c)
+{\Large\bfseries $R\approx1.14$\\[-1mm]\normalsize central feasibility margin\\[-1mm]\scriptsize $1.50$ M available / $1.32$ M required};
+\end{tikzpicture}
+\end{center}
+
+\vfill
+\begin{tcolorbox}[enhanced,colback=navy!3,colframe=linegray,boxrule=0.6pt,arc=1.4mm,left=3mm,right=3mm,top=2mm,bottom=2mm]
+\textbf{What follows.} The next sections reconstruct this answer from the bottom up: first the population--generation--genome volume and its mutation supply, then drift and establishment, then the uncertain adaptive parameters, and finally the feasibility landscape and its distance from criticality. Evidence, formula derivations and parameter-bound arguments are kept in the appendices.
+\end{tcolorbox}
+
+\newpage
+\thispagestyle{fancy}
+{\LARGE\bfseries\color{navy}The calculation in one page}\par
+\vspace{1mm}
+{\color{midgray}The result above is built from two simple bookkeeping views: the amount of evolutionary sampling available, and the filtering of that sampling by drift and selection.}
+
+\vspace{4mm}
+\begin{minipage}[t]{0.49\textwidth}
+{\large\bfseries\color{navy}1. The evolutionary volume}\par
+\vspace{2mm}
+\begin{center}
+\begin{tikzpicture}[x=0.75cm,y=0.75cm,>=Latex]
+  \coordinate (A) at (0,0); \coordinate (B) at (5.6,0); \coordinate (C) at (5.6,2.1); \coordinate (D) at (0,2.1);
+  \coordinate (E) at (0.9,0.75); \coordinate (F) at (6.5,0.75); \coordinate (G) at (6.5,2.85); \coordinate (H) at (0.9,2.85);
+  \fill[cyan!60] (A)--(B)--(C)--(D)--cycle;
+  \fill[blue!18] (B)--(F)--(G)--(C)--cycle;
+  \fill[green!16] (D)--(C)--(G)--(H)--cycle;
+  \draw[navy,very thick] (A)--(B)--(C)--(D)--cycle;
+  \draw[navy,very thick] (B)--(F)--(G)--(C);
+  \draw[navy,very thick] (D)--(H)--(G);
+  \draw[navy,very thick] (A)--(E)--(F);
+  \draw[navy,very thick] (E)--(H);
+  \node[navy,align=center,font=\small\bfseries] at (2.8,-0.5) {$G=1.5\times10^6$ generations};
+  \node[navy,rotate=90,align=center,font=\small\bfseries] at (-0.52,1.05) {$N=3\times10^4$};
+  \node[navy,align=center,font=\small\bfseries] at (6.75,1.85) {$L=3\times10^9$ bp};
+  \node[ink,align=center,font=\normalsize\bfseries] at (3.15,1.05) {$2NGL$\\$\approx2.7\times10^{20}$\\[-1mm]\scriptsize haploid-site transmissions};
+\end{tikzpicture}
+\end{center}
+
+For point mutations alone, the direct whale pedigree rate gives
+\[
+2NG\mu
+=2(3\times10^4)(1.5\times10^6)(1.11\times10^{-8})
+\approx999.
+\]
+Thus an ancestral coordinate receives about \textbf{one thousand independent SNV origins} somewhere in the population during the transition. A specified nucleotide change is sampled a few hundred times. This is a lower-bound view of mutational exploration because it ignores indels and structural events.
+
+\begin{resultbox}{First scale intuition}
+The transition is not one lineage making $10^4$ serial guesses. It is roughly $4.5\times10^{10}$ births distributed across $1.5$ million generations, with many mutational alternatives sampled in parallel.
+\end{resultbox}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.49\textwidth}
+{\large\bfseries\color{navy}2. Mutation supply is filtered, not simply accumulated}\par
+\vspace{2mm}
+\begin{center}
+\begin{tikzpicture}[>=Latex,node distance=5mm]
+\node[draw=blue,very thick,rounded corners=2mm,fill=cyan!55,minimum width=0.41\textwidth,minimum height=16mm,align=center] (all)
+{\Large\bfseries $\sim3.0\times10^{12}$\\[-1mm]\normalsize SNV origins\\[-1mm]\scriptsize direct lower-bound supply across $N\times G\times L$};
+\node[draw=orange,very thick,rounded corners=2mm,fill=orangelight,minimum width=0.36\textwidth,minimum height=16mm,align=center,below=of all] (ben)
+{\Large\bfseries $\sim10^6$\\[-1mm]\normalsize beneficial origins\\[-1mm]\scriptsize illustrative de-novo consistency check at $s=0.5\%$};
+\node[draw=green,very thick,rounded corners=2mm,fill=greenlight,minimum width=0.31\textwidth,minimum height=16mm,align=center,below=of ben] (fix)
+{\Large\bfseries $10^4$\\[-1mm]\normalsize established adaptive changes\\[-1mm]\scriptsize working order of magnitude $K$};
+\draw[-{Latex[length=3mm]},very thick,midgray] (all)--(ben) node[midway,right,font=\scriptsize,align=left] {functional\\filter};
+\draw[-{Latex[length=3mm]},very thick,midgray] (ben)--(fix) node[midway,right,font=\scriptsize,align=left] {drift +\\selection};
+\end{tikzpicture}
+\end{center}
+
+A beneficial mutation is not guaranteed to survive. For one new copy with weak selective advantage $s$, the classical establishment probability is of order
+\[
+p_{\rm est}\simeq2s.
+\]
+At $s=0.5\%$, this is only about $1\%$: roughly $99$ of every $100$ equally beneficial new copies are still expected to disappear when rare. Therefore a model that ends with many adaptive changes \emph{necessarily implies a much larger reservoir of beneficial origins that failed}. That reservoir is explicitly checked rather than ignored.
+
+\begin{resultbox}{Second scale intuition}
+The question is not whether useful mutations can appear once. It is whether mutation supply $\times$ the beneficial fraction $\times$ establishment probability can keep the sequential critical path inside the available generations.
+\end{resultbox}
+\end{minipage}
+
+\vspace{5mm}
+\begin{tcolorbox}[enhanced,colback=navy!4,colframe=navy,boxrule=0.8pt,arc=1.5mm,left=4mm,right=4mm,top=2.5mm,bottom=2.5mm]
+\textbf{From here onward, the analysis asks where the uncertain quantities may lie.} The relevant unknowns are the number of adaptive changes $K$, their longest sequential dependency depth $D$, the effective mutational target size $B$, the typical advantage $s$, the contribution of standing variation $q_{\rm SGV}$, and spatial slowdown. The objective is not to tune one favorable point, but to determine whether a broad, empirically admissible region satisfies $R\ge1$, and how rapidly that region disappears under adverse perturbations.
+\end{tcolorbox}
+
+\newpage
+
+% ================================================================
+\section{What exactly is being tested?}
+% ================================================================
+\begin{questionbox}{Can ordinary population-genetic mechanisms plausibly fit the land-to-whale transition into the available evolutionary time?}
+We model a transition from an early stem-cetacean population near the terrestrial/amphibious end of the series to a population of fully aquatic archaeocetes. Fossil syntheses place cetacean origins near 56--53 Ma and fully pelagic archaeocetes by about 40--38 Ma, giving a natural working interval of roughly 15 Myr \cite{steeman2009}. The precise endpoints are not asserted to be single species or instantaneous boundaries.
+\end{questionbox}
+
+\begin{answerbox}
+The paper asks whether the \emph{feasible region} of a standard population-genetic model intersects a biologically ordinary parameter region. It does \textbf{not} ask for the probability of one retrospectively specified sequence of 10,000 exact mutations.
+\end{answerbox}
+
+\subsection{The three-dimensional evolutionary volume}
+The problem has three immediately visible dimensions:
+\[
+\boxed{\text{population}\;N\times\text{generations}\;G\times\text{genome}\;L.}
+\]
+For a diploid population, the site-transmission volume is $2NGL$. The central working values are summarized below; the evidence and limiting-direction logic are audited in Appendix~\ref{app:evidence}.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Inputs that can be set largely independently of the feasibility calculation. A red arrow marks the direction that makes feasibility harder.}
+\begin{tabularx}{\textwidth}{>{\bfseries}p{0.19\textwidth} p{0.12\textwidth} p{0.18\textwidth} p{0.13\textwidth} X}
+\toprule
+Quantity & Working value & Status & Limiting direction & Comment \\
+\midrule
+Transition duration $T$ & $15\Myr$ & \anchored & \limdown shorter & Fossil-backed interval; use 7.5 Myr as a severe stress test \cite{steeman2009}. \\
+Generation time $\tau$ & $10$ y & \modelled & \limup longer & Not directly measurable for Eocene archaeocetes; 5--20 y sensitivity. \\
+Generations $G=T/\tau$ & $1.5\times10^6$ & \derived & \limdown smaller & Directly follows from $T$ and $\tau$. \\
+Reproducing population $N$ & $3\times10^4$ & \modelled & \limdown smaller & Ancient value unknown. We intentionally set $N=N_e$; census/reproductive size can exceed $N_e$. Modern cetacean $N_e$ values of order $10^4$--$10^5$ exist \cite{alter2007,cerca2022}. \\
+Effective population $N_e$ & $3\times10^4$ & \modelled & context & Used in spread/drift approximations; same central value as $N$ for simplicity. \\
+Haploid genome $L$ & $3\times10^9$ bp & \anchored & weak & Standard mammalian/cetacean genome scale. \\
+SNV rate $\mu$ & $1.11\times10^{-8}$ & \anchored & \limdown smaller & Direct pedigree estimate averaged across four baleen whale species \cite{suarez2023,hoelzel2023}. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{A pixel-scale intuition for $N\times G$}
+Let one pixel represent one individual-generation (approximately one replacement birth in a stationary population). Then
+\[
+NG=(3\times10^4)(1.5\times10^6)=4.5\times10^{10}\ \text{pixels}.
+\]
+A 4K screen is $3840\times2160$ pixels. The rectangle would therefore be about \textbf{391 screens long and 14 screens high}. At 60 cm screen width, that is roughly \textbf{235 metres of screens} laid edge-to-edge.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm]
+\draw[fill=cyan!45,draw=blue,very thick,rounded corners=1mm] (0,0) rectangle (12.4,1.25);
+\foreach \x in {0.4,0.8,...,12.0} {\draw[blue!10] (\x,0)--(\x,1.25);}
+\foreach \y in {0.25,0.5,0.75,1.0} {\draw[blue!10] (0,\y)--(12.4,\y);}
+\node[navy,font=\bfseries] at (6.2,0.63) {$4.5\times10^{10}$ individual-generations};
+\draw[<->,thick,navy] (0,-0.35)--(12.4,-0.35) node[midway,fill=white,font=\small\bfseries] {$1.5\times10^6$ generations};
+\draw[<->,thick,navy] (-0.35,0)--(-0.35,1.25) node[midway,rotate=90,fill=white,font=\small\bfseries] {$3\times10^4$ individuals};
+\node[anchor=west,font=\footnotesize,align=left,text=midgray] at (0,-0.85) {Scale analogy only: the drawing is compressed by roughly five orders of magnitude in each direction.};
+\end{tikzpicture}
+\end{center}
+
+% ================================================================
+\section{How much mutation is available before selection enters the calculation?}
+% ================================================================
+\begin{questionbox}{Does a dramatic phenotypic transition require an anomalously high mutation rate?}
+No. A morphologically stable population and an adapting population can have essentially the same raw germline mutation supply. What changes is which variants are removed, remain polymorphic, or rise in frequency under selection.
+\end{questionbox}
+
+\begin{answerbox}
+The central model deliberately uses a directly measured whale SNV rate. No acceleration of mutation is required. The first quantitative result is therefore a lower bound on mutational exploration that is independent of the adaptive model.
+\end{answerbox}
+
+\subsection{Point mutations alone already give about one thousand trials per coordinate}
+For a specified ancestral genomic coordinate, the expected number of independent SNV origins across the entire diploid population-time rectangle is
+\begin{equation}
+\Lambda_{\rm site}=2NG\mu. \label{eq:sitehits}
+\end{equation}
+With the central values,
+\[
+\Lambda_{\rm site}=2(3\times10^4)(1.5\times10^6)(1.11\times10^{-8})\approx999.
+\]
+Thus a particular ancestral coordinate experiences, somewhere in the population, roughly
+\[
+\boxed{10^3\ \text{independent point-mutation origins}.}
+\]
+If a particular one-of-three nucleotide replacement is required, a crude symmetric estimate is $\sim999/3\approx333$ origins. The exact transition spectrum is not symmetric; the purpose is order-of-magnitude intuition.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Mutation-supply quantities using SNVs only. These are conservative because indels, tandem-repeat changes and structural variants are not required for the main bound.}
+\begin{tabularx}{\textwidth}{>{\bfseries}p{0.30\textwidth} p{0.18\textwidth} X}
+\toprule
+Quantity & Central value & Interpretation \\
+\midrule
+SNVs per diploid birth $2L\mu$ & $\approx66.6$ & New point mutations expected in one offspring. \\
+Population-wide SNVs per generation & $\approx2.0\times10^6$ & $N\times2L\mu$. \\
+SNVs over 15 Myr & $\approx3.0\times10^{12}$ & Raw point-mutation origins across all births. \\
+Any SNV at one coordinate & $\approx999$ & Independent origins at that address across the population. \\
+One specified nucleotide change & $\sim333$ & Rough one-of-three lower-level target. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{cautionbox}
+``Touched'' is not the same as ``randomly overwritten.'' A deletion, duplication or inversion may affect many bases as one event without replacing each base independently. For transparency, the main feasibility argument therefore uses the SNV count as a clean, direct lower bound. A recent near-complete human pedigree finds 98--206 total de novo events per transmission when tandem repeats and difficult structural regions are included \cite{porubsky2025}; this suggests that SNVs do not exhaust the mutational event supply, but cross-species extrapolation is not needed for the core result.
+\end{cautionbox}
+
+% ================================================================
+\section{Appearance is not fixation: drift is a severe filter}
+% ================================================================
+\begin{questionbox}{If an advantageous mutation appears, does it automatically spread through the population?}
+No. When a new beneficial allele exists in only one copy, stochastic loss is usually much more likely than establishment. In the classical large-population, weak-selection approximation, the establishment/fixation probability of one new beneficial copy is of order $2s$ \cite{patwa2008}.
+\end{questionbox}
+
+For the calculations below we use the branching-process form
+\begin{equation}
+p_{\rm est}(s)\approx1-e^{-2s}\approx2s\quad(s\ll1), \label{eq:pest}
+\end{equation}
+and treat later spatial spread separately. The exact coefficient depends on dominance, demography and reproductive variance; Appendix~\ref{app:math} makes the assumptions explicit.
+
+\begin{table}[H]
+\centering
+\small
+\caption{What weak selection means for one newly arisen beneficial copy.}
+\begin{tabular}{r r r}
+\toprule
+Selective advantage $s$ & $p_{\rm est}\approx1-e^{-2s}$ & Beneficial origins per establishment ($\sim1/p_{\rm est}$) \\
+\midrule
+0.10\% & 0.20\% & $\sim501$ \\
+0.50\% & 1.00\% & $\sim101$ \\
+1.00\% & 1.98\% & $\sim51$ \\
+2.00\% & 3.92\% & $\sim26$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{The implied ``lost beneficial mutation'' funnel}
+Suppose, only as a consistency check, that $K=10^4$ adaptive changes all had to originate de novo and each had $s=0.5\%$. Then roughly
+\[
+M_{\rm beneficial}\sim\frac{K}{p_{\rm est}}\approx\frac{10^4}{0.00995}\approx1.0\times10^6
+\]
+beneficial origins would be required on average to yield $10^4$ establishments.
+
+\begin{center}
+\begin{tikzpicture}[node distance=22mm,>=Latex]
+\node[draw=blue,very thick,rounded corners=2mm,fill=cyan,text width=0.21\textwidth,minimum height=20mm,align=center] (all) {\Large\bfseries $3.0\times10^{12}$\\[-1mm]\normalsize SNV origins\\\scriptsize lower bound across $NG$};
+\node[draw=orange,very thick,rounded corners=2mm,fill=orangelight,text width=0.21\textwidth,minimum height=20mm,align=center,right=of all] (ben) {\Large\bfseries $\sim1.0\times10^6$\\[-1mm]\normalsize beneficial origins\\\scriptsize implied if all $K$ are de novo, $s=0.5\%$};
+\node[draw=green,very thick,rounded corners=2mm,fill=greenlight,text width=0.21\textwidth,minimum height=20mm,align=center,right=of ben] (fix) {\Large\bfseries $10^4$\\[-1mm]\normalsize established changes\\\scriptsize illustrative $K$};
+\draw[->,very thick] (all) -- node[midway,above=1.2mm,font=\scriptsize\bfseries,text=midgray,align=center] {$\sim0.33$ ppm\\1 in $3$ million} (ben);
+\draw[->,very thick] (ben) -- node[midway,above=1.2mm,font=\scriptsize\bfseries,text=midgray,align=center] {$\sim1\%$\\1 in $100$} (fix);
+\end{tikzpicture}
+\end{center}
+
+This implies only about one candidate beneficial origin per $45{,}000$ births, or $0.67$ such origins per generation across the entire population. The central feasibility model is actually less restrictive because it permits standing variation and multiple molecular solutions per adaptive function.
+
+\begin{cautionbox}
+The funnel does \textbf{not} estimate the empirical fraction of all whale mutations that were beneficial. It asks a consistency question: ``How rare could beneficial origins be and still supply the required number of established changes?'' The answer is: very rare. The historical distribution of beneficial fitness effects in Eocene cetaceans is not directly measurable.
+\end{cautionbox}
+
+% ================================================================
+\section{What quantities must the adaptive model introduce?}
+% ================================================================
+\begin{questionbox}{Which unknowns actually control whether the transition fits in time?}
+The key unknowns are not the genome size or point-mutation rate. They are the architecture of the adaptive problem: how many functionally relevant changes are required, how sequential they must be, how many mutational solutions are available for each problem, how strongly useful variants are selected, and how much useful variation is already segregating.
+\end{questionbox}
+
+\begin{table}[H]
+\centering
+\scriptsize
+\caption{Adaptive-model parameters. ``Plausible range'' means an explicit exploratory range, not a measured Eocene confidence interval. The limiting direction is the one that makes the transition harder.}
+\begin{tabularx}{\textwidth}{>{\bfseries}p{0.055\textwidth} p{0.25\textwidth} p{0.12\textwidth} p{0.15\textwidth} p{0.10\textwidth} X}
+\toprule
+Var. & Biological meaning & Central & Exploratory range & Limiting & Evidence status \\
+\midrule
+$K$ & Number of adaptive genetic changes contributing to body plan + aquatic adaptation & $10^4$ & $3\times10^3$--$3\times10^4$ & \limup & \unresolved. No total exists; observed partial catalogs include 54 positively selected ancestral-branch coding genes, 85 stem-cetacean gene losses, and dozens of limb-network changes \cite{tollis2019,huelsmann2019,sun2022}. \\
+$D$ & Longest chain of strict prerequisites in the dependency DAG & 50 & 20--100 & \limup & \unresolved. No global cetacean DAG estimate identified; known local examples show epistasis and staged developmental change but not long mandatory chains \cite{dungan2017,thewissen2006}. \\
+$B$ & Effective mutational target size: number of specific-SNV-equivalent molecular changes able to provide an acceptable solution for one target & 300 & 100--1000 & \limdown & \unresolved. Mutational target size is a standard adaptation concept, but no cetacean-wide estimate exists \cite{pritchard2010}. \\
+$s$ & Mean selective advantage of an accessible beneficial solution when rare & 0.50\% & 0.10--1.0\% typical stress range & \limdown & Weakly constrained historically. Single-nucleotide estimates $>1\%$ are described as rare in natural populations, so the central value stays below that scale \cite{lynch2020}. \\
+$q_{\rm SGV}$ & Fraction of adaptive targets recruitable from standing genetic variation when needed & 50\% & 0--80\% & \limdown & No ancestral estimate; soft sweeps and polygenic adaptation from standing variation are standard mechanisms \cite{pritchard2010,hollinger2019}. \\
+$C_{\rm spatial}$ & Multiplicative slowdown for spread through structured geography & 1.5 & 1--3 & \limup & Heuristic stress parameter, not a cetacean measurement. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{definitionbox}{Why $B$ matters}
+For target $i$, evolution does not generally wait for one pre-specified nucleotide. It samples an acceptable solution set $T_i$. The effective target size $B$ compresses this set into a rate-equivalent number of specific nucleotide changes. Large $B$ means many molecular routes can produce a sufficiently useful phenotype; small $B$ means the problem is mutation-limited.
+\end{definitionbox}
+
+\begin{definitionbox}{Why $D$, not $K$, controls serial time}
+Represent the $K$ adaptive changes as a directed acyclic graph. Changes in the same layer can progress in parallel; only the longest prerequisite chain must be paid sequentially. Thus $K=10^4$ does not imply 10,000 serial sweeps. The relevant serial burden is the graph depth $D$.
+\end{definitionbox}
+
+% ================================================================
+\section{How is feasibility scored?}
+% ================================================================
+\begin{questionbox}{Can all of the unknowns be reduced to a simple test?}
+Yes. We define an intentionally conservative critical-path time and compare it with the available generations. The detailed derivation is in Appendix~\ref{app:math}; only the interpretation is needed here.
+\end{questionbox}
+
+For one de novo adaptive target, use a specific-SNV-equivalent mutation rate $\mu/3$, multiplied by target size $B$. Established origins then arrive approximately at rate
+\begin{equation}
+\lambda_{\rm est}=2N\,B\frac{\mu}{3}\,p_{\rm est}(s). \label{eq:lambda}
+\end{equation}
+If $K_{\rm dn}=K(1-q_{\rm SGV})$ targets require de novo supply, the waiting time per sequential layer is chosen so that \emph{all} such targets succeed with 99\% global probability. We then add a deliberately conservative spread timescale
+\begin{equation}
+t_{\rm spread}=C_{\rm spatial}\,\frac{2\ln(2N_e)}{s}. \label{eq:spread}
+\end{equation}
+The total critical path is
+\begin{equation}
+T_{\rm req}=D\left(t_{\rm wait}+t_{\rm spread}\right),\qquad
+\boxed{R=\frac{G}{T_{\rm req}}}. \label{eq:R}
+\end{equation}
+
+\begin{center}
+\begin{tikzpicture}[node distance=8mm,>=Latex]
+\node[draw=blue,fill=cyan,rounded corners=2mm,minimum width=3.2cm,minimum height=1.2cm,align=center] (supply) {mutation supply\\$2NB(\mu/3)$};
+\node[draw=orange,fill=orangelight,rounded corners=2mm,minimum width=3.2cm,minimum height=1.2cm,align=center,right=of supply] (drift) {drift filter\\$p_{\rm est}(s)$};
+\node[draw=violet,fill=violet!9,rounded corners=2mm,minimum width=3.2cm,minimum height=1.2cm,align=center,right=of drift] (layer) {parallel layer\\global 99\% criterion};
+\node[draw=green,fill=greenlight,rounded corners=2mm,minimum width=3.2cm,minimum height=1.2cm,align=center,right=of layer] (serial) {serial depth $D$\\+ spread cost};
+\draw[->,very thick] (supply)--(drift); \draw[->,very thick] (drift)--(layer); \draw[->,very thick] (layer)--(serial);
+\end{tikzpicture}
+\end{center}
+
+\begin{answerbox}
+$R<1$ means the toy model is too slow under that parameter profile. $R>1$ means the available generations exceed the conservative critical path. A strong impossibility claim would require the \emph{entire independently plausible parameter region} to lie at $R<1$, not merely one unfavorable parameter choice.
+\end{answerbox}
+
+% ================================================================
+\section{Does a non-extreme feasible region exist?}
+% ================================================================
+\begin{questionbox}{Is feasibility a finely tuned point, or a family of ordinary compromises?}
+The numerical search finds a continuous trade-off ridge rather than a single rescue point. Different combinations of mutational target size, selection and dependency depth can fit the same time budget.
+\end{questionbox}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Clean representative profiles. All use $N=N_e=30{,}000$, $K=10^4$, $C_{\rm spatial}=1.5$ unless shown. Mutation rate is the direct whale value $1.11\times10^{-8}$.}
+\begin{tabularx}{\textwidth}{>{\bfseries}X r r r r r r}
+\toprule
+Profile & $B$ & $s$ & $D$ & $q_{\rm SGV}$ & Required gen. & $R$ \\
+\midrule
+Balanced & 300 & 0.50\% & 50 & 50\% & 1.320 M & \textbf{1.14} \\
+Mutation-rich / weaker selection & 1000 & 0.30\% & 50 & 50\% & 1.044 M & \textbf{1.44} \\
+Mutation-poor / stronger selection & 100 & 1.50\% & 50 & 50\% & 1.110 M & \textbf{1.35} \\
+Shallower dependency graph & 200 & 0.50\% & 30 & 50\% & 1.089 M & \textbf{1.38} \\
+No standing variation & 300 & 0.50\% & 50 & 0\% & 1.372 M & \textbf{1.09} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{The central compromise landscape}
+Figure~\ref{fig:landscape} shows the $R=1$ boundary in the $(B,s)$ plane. The area above/right of each curve is feasible; moving toward small $B$ and small $s$ is the limiting direction. The pale box marks an exploratory ``ordinary'' region ($B=100$--1000, $s=0.1$--1.0\%), not an empirical confidence region.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{loglogaxis}[
+  width=0.94\textwidth,height=0.52\textwidth,
+  xmin=50,xmax=2000,ymin=0.1,ymax=5,
+  xlabel={Effective mutational target size $B$ (specific-SNV equivalents)},
+  ylabel={Mean selective advantage $s$ (\%)},
+  grid=both,
+  minor grid style={gray!10},major grid style={gray!22},
+  legend style={font=\small,at={(0.02,0.98)},anchor=north west,draw=none,fill=white},
+  tick label style={font=\small},label style={font=\small\bfseries}
+]
+\path[fill=green!7,draw=green!22] (axis cs:100,0.1) rectangle (axis cs:1000,1.0);
+\addplot[very thick,blue] table[x=B,y=baseline,col sep=comma] {feasibility_boundaries.csv};
+\addlegendentry{Baseline $R=1$ boundary}
+\addplot[very thick,orange,dashed] table[x=B,y=half_time,col sep=comma] {feasibility_boundaries.csv};
+\addlegendentry{Half time (7.5 Myr)}
+\addplot[very thick,violet,dashdotted] table[x=B,y=half_population,col sep=comma] {feasibility_boundaries.csv};
+\addlegendentry{Half population ($N=15{,}000$)}
+\addplot[only marks,mark=*,mark size=3.5pt,black] coordinates {(300,0.5)};
+\node[anchor=south west,font=\small\bfseries,fill=white,inner sep=1.5pt] at (axis cs:300,0.5) {central};
+\node[anchor=south west,font=\scriptsize,text=green!45!black] at (axis cs:110,0.12) {exploratory ordinary region};
+\end{loglogaxis}
+\end{tikzpicture}
+\caption{Feasibility is a trade-off surface, not a tuned point. At baseline, the central profile lies on the feasible side. Halving time or population shifts the boundary but still leaves substantial overlap with the exploratory region.}
+\label{fig:landscape}
+\end{figure}
+
+\begin{answerbox}
+The strongest qualitative result is not ``the central point has huge slack.'' It has only about 14\% margin. The stronger result is that the \textbf{feasible region is broad}: plausible-looking profiles exist along a continuous ridge, and severe perturbations can often be compensated by modest movements of one or more uncertain parameters.
+\end{answerbox}
+
+% ================================================================
+\section{How close is the transition to criticality?}
+% ================================================================
+\begin{questionbox}{What happens if we deliberately make the problem harder?}
+We perturb the central profile in the direction unfavorable to feasibility and ask both whether the unchanged model still passes and how far one parameter must move to recover $R=1$.
+\end{questionbox}
+
+\begin{table}[H]
+\centering
+\scriptsize
+\caption{Stress tests using the direct whale SNV rate. ``$s$ required'' or ``$B$ required'' means that parameter alone is allowed to compensate while the other central values remain fixed.}
+\begin{tabularx}{\textwidth}{>{\bfseries}p{0.23\textwidth} r r r X}
+\toprule
+Stress & Central $R$ & $s$ required for $R=1$ & $B$ required for $R=1$ & Interpretation \\
+\midrule
+None & 1.14 & 0.440\% & 254 & Central point already passes. \\
+Half time: 7.5 Myr & 0.57 & 0.882\% & 707 & Still recoverable inside/near the stated ordinary ranges. \\
+Half population: $N=15{,}000$ & 0.66 & 0.765\% & 499 & Modest compensation. \\
+Double dependency depth: $D=100$ & 0.57 & 0.882\% & 707 & Serial depth is genuinely important, but $D=100$ is not catastrophic. \\
+Double adaptive count: $K=20{,}000$ & 1.09 & 0.457\% & 267 & Weak sensitivity because extra targets are largely parallel. \\
+No standing variation & 1.09 & 0.457\% & 267 & SGV helps but is not required for baseline feasibility. \\
+Spatial slowdown doubled: $C=3$ & 0.91 & 0.550\% & 354 & Small compensation restores feasibility. \\
+Half time + half population & 0.33 & 1.54\% & 1347 & Now meaningfully strained: compensation pushes beyond the central ``typical'' $s$ range or the stated $B$ range. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Which axes are actually critical?}
+Local elasticities of the feasibility margin $R$ at the central point are:
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[
+  xbar, width=0.88\textwidth,height=0.44\textwidth,
+  xmin=-1.1,xmax=1.1,
+  symbolic y coords={Sequential depth $D$,Selection $s$,Target size $B$,Population $N$,Spatial cost,$q_{SGV}$,Adaptive count $K$},
+  ytick=data,
+  axis y line*=left,axis x line*=bottom,
+  xlabel={Local elasticity of margin $R$},
+  grid=major,major grid style={gray!18},
+  tick label style={font=\small},label style={font=\small\bfseries}
+]
+\addplot coordinates {(-1.000,{Sequential depth $D$}) (0.996,{Selection $s$}) (0.750,{Target size $B$}) (0.727,{Population $N$}) (-0.250,{Spatial cost}) (0.114,{$q_{SGV}$}) (-0.057,{Adaptive count $K$})};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+
+\begin{resultbox}{Criticality in plain language}
+The model is most sensitive to \textbf{sequential depth $D$}, \textbf{selection $s$}, \textbf{mutational target size $B$}, and \textbf{population $N$}. It is surprisingly insensitive to the total count $K$ because increasing $K$ mostly adds parallel targets, while the all-target 99\% reliability penalty grows only logarithmically. This is why ``10,000 changes'' is not equivalent to ``10,000 serial steps.''
+\end{resultbox}
+
+% ================================================================
+\section{Do published cetacean data contradict the feasible region?}
+% ================================================================
+\begin{questionbox}{Is any important parameter already known to lie outside the values needed by the model?}
+The correct red-team question is not whether the literature can be made to support the chosen numbers, but whether any published evidence forces a parameter in the direction that would make the feasible region disappear.
+\end{questionbox}
+
+\begin{table}[H]
+\centering
+\scriptsize
+\caption{Empirical red-team. ``No hard bound'' means absence of a demonstrated limit, not evidence in favor of the central value.}
+\begin{tabularx}{\textwidth}{>{\bfseries}p{0.07\textwidth} p{0.30\textwidth} p{0.15\textwidth} X}
+\toprule
+Parameter & Most relevant restrictive evidence reviewed & Bound status & Conflict with feasible region? \\
+\midrule
+$T$ & Fossil syntheses place origin near 56--53 Ma and fully pelagic archaeocetes by 40--38 Ma \cite{steeman2009}. & Strong external interval & \textbf{No}. Central 15 Myr is inside the fossil interval. \\
+$\mu$ & Direct pedigrees in four baleen whale species give an average nuclear germline rate $\approx1.11\times10^{-8}$/bp/generation \cite{suarez2023,hoelzel2023}. & Strong direct measurement & \textbf{No}. This is the value used. \\
+$N,N_e$ & Modern/historical cetacean genomic estimates include $N_e$ around $2\times10^4$--$5\times10^4$ in several contexts; gray whale long-term $N_e\sim34{,}000$ and bowhead reconstructions $\sim20{,}000$--$30{,}000$ are examples \cite{alter2007,cerca2022}. & No Eocene hard bound & \textbf{No identified conflict}. $30{,}000$ is an explicit working value, not an ancient estimate. \\
+$D$ & Developmental work suggests staged hind-limb reductions; rhodopsin shows epistasis but the permissive background residue predates cetacean blue-shift substitutions \cite{thewissen2006,dungan2017}. & No global DAG estimate & \textbf{No identified long mandatory chain}. $D=50$ remains a model assumption. \\
+$K$ & Partial genomic catalogs find 54 positively selected genes on the ancestral cetacean branch, 85 stem-cetacean gene losses, and dozens of limb-network changes \cite{tollis2019,huelsmann2019,sun2022}. & No total adaptive-change count & \textbf{No hard conflict}. $10^4$ is deliberately broad and uncertain. \\
+$B$ & Mutational target size and multiple independent/standing solutions are standard in adaptation theory \cite{pritchard2010}; cetacean limb studies show multiple regulatory/coding changes, but not a genome-wide effective $B$ \cite{sun2022}. & \textbf{Weakest constrained} & \textbf{Unresolved}. This is the clearest empirical target for future criticism or refinement. \\
+$s$ & Natural nucleotide-level $s>0.01$ is reported as uncommon, while much weaker effects are measurable and evolutionarily relevant \cite{lynch2020}. & No cetacean historical estimate & \textbf{No conflict}. Central $s=0.5\%$ is below the 1\% scale; severe combined stresses may require $>1\%$ and are therefore flagged as strained. \\
+$q_{\rm SGV}$ & Soft sweeps/polygenic adaptation from standing variation are established mechanisms \cite{pritchard2010,hollinger2019}, but no Eocene cetacean fraction is known. & No hard bound & \textbf{Not critical}: the central model still passes at $q_{\rm SGV}=0$. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{answerbox}
+Within the sources reviewed, no empirical result forces a critical parameter outside the feasible region. This is a negative statement of compatibility, not a positive measurement of $D=50$, $B=300$ or $K=10^4$. The most weakly anchored variable is $B$; the most potentially dangerous structural variable is $D$.
+\end{answerbox}
+
+% ================================================================
+\section{Conclusion}
+% ================================================================
+\begin{questionbox}{What can be concluded, and what cannot?}
+The model is designed to test an ``insufficient time / insufficient mutation supply'' objection, not to replace phylogenetics, paleontology or developmental biology.
+\end{questionbox}
+
+\begin{resultbox}{Compact conclusion}
+\begin{enumerate}
+\item The fossil and pedigree-anchored inputs provide about $1.5\times10^6$ generations and roughly $10^3$ independent SNV origins per ancestral genomic coordinate across the population-time volume.
+\item Drift is severe: at $s=0.5\%$, only about 1\% of newly arisen beneficial copies establish in the idealized model. Even so, the population-wide mutation supply is large enough that the implied beneficial-origin fraction can be extremely small.
+\item A conservative model with $K=10^4$ adaptive genetic changes, $D=50$, $B=300$, $s=0.5\%$ and explicit spatial cost has $R\approx1.14$; several alternative non-extreme profiles have $R\approx1.1$--1.4.
+\item Halving time, population, or doubling serial depth breaks the exact central point, but feasibility is recovered by modest changes such as $s\sim0.8$--0.9\% or $B\sim500$--700. A simultaneous half-time + half-population stress is meaningfully closer to the edge.
+\item No reviewed cetacean evidence imposes a hard contradiction. The conclusion is therefore that standard population-genetic mechanisms are \textbf{quantitatively compatible} with the transition under a broad, auditable range of assumptions. The weakest empirical constraints are on $K$, $D$ and especially $B$.
+\end{enumerate}
+\end{resultbox}
+
+\begin{cautionbox}
+This paper does not demonstrate that mutation plus selection are the only conceivable description of evolutionary history, nor does it infer the realized molecular path. It establishes a more limited result: the standard mechanism does not face an evident order-of-magnitude capacity problem for the cetacean transition under the parameter region examined.
+\end{cautionbox}
+
+\newpage
+\appendix
+
+% ================================================================
+\section{Accounting conventions and definitions}\label{app:definitions}
+% ================================================================
+\subsection{Population size versus effective population size}
+Mutation supply depends on the number of reproducing genomes, whereas drift and coalescent dynamics depend on an effective population size $N_e$. The central model sets $N=N_e=30{,}000$ as a simplifying and generally conservative equality. In real populations, census/reproducing size often exceeds $N_e$; increasing $N$ raises mutation supply without requiring the same increase in $N_e$.
+
+\subsection{What counts as a mutation event?}
+The broad conceptual discussion allows SNVs, indels, repeat changes, gene duplications, deletions, inversions and other structural variants as mutation events. The main quantitative lower bound, however, uses \emph{SNVs only} because their rate is directly measured in whale pedigrees. One event can have a footprint spanning many bases; event count and affected-base count are not the same quantity.
+
+\subsection{What is an adaptive genetic change?}
+$K$ is not a count of all differences between terrestrial and aquatic genomes. It is a toy-model count of functionally relevant genetic changes contributing to the body plan and aquatic adaptation. It may include regulatory, coding, loss-of-function and structural changes. A polygenic frequency shift need not correspond to a completed hard sweep, so modeling every $K$ item as a sequential fixation would be unnecessarily strict.
+
+\subsection{Non-directed variation}
+``Non-directed'' means mutation is not generated because a future phenotype would be useful. Mutation spectra are not uniform: sequence context, repeat architecture, replication timing and DNA repair create substantial mutational biases. These mechanistic biases are compatible with the model.
+
+% ================================================================
+\section{Analytical derivations}\label{app:math}
+% ================================================================
+\subsection{A1. Generation count}
+\[
+G=\frac{T}{\tau}=\frac{15\times10^6\ \mathrm{yr}}{10\ \mathrm{yr/gen}}=1.5\times10^6\ \gen.
+\]
+
+\subsection{A2. Population-time area and site-transmission volume}
+\[
+NG=(3\times10^4)(1.5\times10^6)=4.5\times10^{10}.
+\]
+For a diploid population and haploid genome length $L$,
+\[
+2NGL=2(3\times10^4)(1.5\times10^6)(3\times10^9)=2.7\times10^{20}
+\]
+haploid-site transmissions.
+
+\subsection{A3. SNV supply}
+With $\mu=1.11\times10^{-8}$/bp/generation:
+\[
+2L\mu=2(3\times10^9)(1.11\times10^{-8})=66.6
+\]
+SNVs per diploid birth. Therefore
+\[
+M_{\rm SNV}=NG(2L\mu)=(4.5\times10^{10})(66.6)\approx2.997\times10^{12}.
+\]
+At one ancestral coordinate:
+\[
+\Lambda_{\rm site}=2NG\mu\approx999.
+\]
+
+\subsection{A4. Establishment probability and beneficial-origin consistency check}
+For weak additive selection in the idealized large-population branching-process approximation:
+\[
+p_{\rm est}(s)\approx1-e^{-2s}\approx2s.
+\]
+At $s=0.005$,
+\[
+p_{\rm est}\approx1-e^{-0.01}=0.00995.
+\]
+If $K=10^4$ independent de novo establishments were required, the expected number of beneficial origins is
+\[
+M_b\sim\frac{K}{p_{\rm est}}\approx1.005\times10^6.
+\]
+Relative to SNV supply this is
+\[
+\frac{M_b}{M_{\rm SNV}}\approx3.35\times10^{-7}\approx0.335\ \mathrm{ppm},
+\]
+roughly one beneficial candidate per three million SNV origins.
+
+\subsection{A5. Repeated trials and a 99\% success threshold}
+If an adaptive class is attempted $M$ times independently and each origin has establishment probability $p\approx2s$, then
+\[
+P(\ge1\text{ establishment})=1-(1-p)^M\approx1-e^{-2Ms}.
+\]
+Setting this to 0.99 gives
+\[
+s_{99}\approx\frac{\ln 100}{2M}=\frac{2.303}{M}.
+\]
+This equation is useful only when $M$ counts \emph{functionally relevant attempts}, not arbitrary mutations touching the same coordinate.
+
+\subsection{A6. Effective target size and established-origin rate}
+We represent the useful mutation rate for one target as
+\[
+u_b=B\frac{\mu}{3},
+\]
+where the factor $1/3$ is a specific-SNV-equivalent convention. Thus
+\[
+\lambda_{\rm est}=2Nu_b p_{\rm est}
+=2NB\frac{\mu}{3}p_{\rm est}.
+\]
+At $N=30{,}000$, $B=300$, $\mu=1.11\times10^{-8}$ and $s=0.005$:
+\[
+u_b=1.11\times10^{-6},\qquad
+\lambda_{\rm est}\approx6.63\times10^{-4}/\gen.
+\]
+
+\subsection{A7. Global 99\% waiting criterion}
+Let $K_{\rm dn}=K(1-q_{\rm SGV})$. For $K=10^4$ and $q_{\rm SGV}=0.5$, $K_{\rm dn}=5000$. If each de novo target is to succeed and the global probability is $P_g=0.99$, the per-target success probability is
+\[
+P_t=P_g^{1/K_{\rm dn}}.
+\]
+For a Poisson process of established origins,
+\[
+1-e^{-\lambda_{\rm est}t_{\rm wait}}=P_t,
+\]
+so
+\[
+t_{\rm wait}=\frac{-\ln(1-P_t)}{\lambda_{\rm est}}.
+\]
+At the central values, $-\ln(1-P_t)\approx13.12$ and
+\[
+t_{\rm wait}\approx19{,}794\ \gen
+\]
+per strict sequential layer.
+
+\subsection{A8. Conservative spatial spread timescale}
+We use
+\[
+t_{\rm spread}=C_{\rm spatial}\frac{2\ln(2N_e)}{s}.
+\]
+With $C_{\rm spatial}=1.5$, $N_e=30{,}000$ and $s=0.005$:
+\[
+t_{\rm spread}\approx6601\ \gen.
+\]
+This is not an exact theorem for spatial cetacean populations; it is an explicit cost term chosen to make the critical path harder than a panmictic, instantaneous-spread model.
+
+\subsection{A9. Critical path and feasibility margin}
+\[
+T_{\rm req}=D(t_{\rm wait}+t_{\rm spread}).
+\]
+At $D=50$:
+\[
+T_{\rm req}=50(19{,}794+6601)\approx1.320\times10^6\ \gen.
+\]
+Thus
+\[
+R=\frac{1.5\times10^6}{1.320\times10^6}\approx1.137.
+\]
+
+\subsection{A10. Why $K$ is weakly critical in this formulation}
+$K$ enters the 99\% all-target waiting time through
+\[
+-\ln\left(1-P_g^{1/K_{\rm dn}}\right),
+\]
+which increases approximately logarithmically with $K_{\rm dn}$. By contrast, $D$ multiplies the entire per-layer cost linearly. This is the mathematical reason the serial depth is much more dangerous than the total number of parallel targets.
+
+% ================================================================
+\section{Evidence register and limiting-direction audit}\label{app:evidence}
+% ================================================================
+\small
+\begin{longtable}{>{\bfseries}p{0.075\textwidth} p{0.16\textwidth} p{0.22\textwidth} p{0.12\textwidth} p{0.25\textwidth}}
+\caption{For every parameter, the evidence is interpreted in the direction that would make feasibility harder. A missing hard bound is never treated as positive evidence.}\\
+\toprule
+Parameter & Working value & Restrictive evidence / rationale & Hard bound? & Decision used in the paper \\
+\midrule
+\endfirsthead
+\toprule
+Parameter & Working value & Restrictive evidence / rationale & Hard bound? & Decision used in the paper \\
+\midrule
+\endhead
+$T$ & 15 Myr & Cetacean origin 56--53 Ma; fully pelagic archaeocetes 40--38 Ma \cite{steeman2009}. & Fossil interval, not exact endpoints & Use 15 Myr central; 7.5 Myr stress. \\
+$\tau$ & 10 y & Modern large whales can have substantially longer generations; Eocene archaeocetes were not modern giant mysticetes. No direct estimate exists. & No & Treat 5--20 y as sensitivity; 20 y is nearly equivalent to half-time stress. \\
+$N,N_e$ & 30,000 & Gray whale long-term $N_e\approx34{,}000$ \cite{alter2007}; bowhead histories include $20{,}000$--$30{,}000$ \cite{cerca2022}. These are modern/deep-history comparators, not Eocene estimates. & No Eocene bound & Use 30k central, 15k stress, 10k--100k exploratory. Set $N=N_e$ to avoid using census $>N_e$ as a hidden advantage. \\
+$L$ & 3 Gb & Mammalian/cetacean genome scale is of order 3 Gb. & Strong OOM & Use 3 Gb; exact value is weakly critical because $B$ model uses $\mu$, while site-supply intuition scales with $L$. \\
+$\mu$ & $1.11\times10^{-8}$ & Direct baleen whale pedigrees \cite{suarez2023,hoelzel2023}. & Strong measurement for extant baleen whales & Use directly; do not inflate with older phylogenetic rates. \\
+$K$ & 10,000 & 54 positively selected ancestral-branch coding genes \cite{tollis2019}; 85 gene losses \cite{huelsmann2019}; 32 changes examined in one limb network \cite{sun2022}. None is a total count of adaptive events. & No & Explicit OOM assumption. Stress to 20,000; feasible margin changes little because $K$ is parallelized. \\
+$D$ & 50 & Hind-limb developmental history shows staged changes around 41 and 34 Ma \cite{thewissen2006}; rhodopsin epistasis has a permissive background residue that predates cetacean tuning changes \cite{dungan2017}. & No global DAG bound & Use 20--100 exploratory. Flag $D$ as genuinely critical; no claim that $D=50$ is measured. \\
+$B$ & 300 & Mutational target size is a standard concept and multiple molecular routes/standing variants are common in adaptation theory \cite{pritchard2010}. Cetacean-specific genome-wide target size is unknown. & No & Use 100--1000 exploratory. This is the weakest empirical axis and the strongest target for future red-team work. \\
+$s$ & 0.5\% & Natural nucleotide-level estimates $>1\%$ are described as rare \cite{lynch2020}; effects below $10^{-3}$ are measurable experimentally and can matter \cite{gallet2012}. & No cetacean historical bound & Central 0.5\%; ordinary stress 0.1--1\%. Values $>1\%$ are allowed only as visibly strained stress-rescue scenarios, not silently treated as typical. \\
+$q_{\rm SGV}$ & 50\% & Standing variation, recurrent mutation and polygenic shifts are established adaptive modes \cite{pritchard2010,hollinger2019}. & No ancestral fraction & Because $q=0$ still passes baseline, conclusion does not depend on the 50\% choice. \\
+$C_{\rm spatial}$ & 1.5 & Geography and structure can slow spread; no simple Eocene cetacean value exists. & No & Use explicit 1--3 stress parameter rather than hiding spatial costs in $s$ or $N$. \\
+\bottomrule
+\end{longtable}
+\normalsize
+
+% ================================================================
+\section{Numerical search and robustness procedure}\label{app:search}
+% ================================================================
+The feasibility curves and stress tests were generated by a small deterministic Python program implementing equations~\eqref{eq:pest}--\eqref{eq:R}. For each stress scenario, either $s$ or $B$ can be solved by bisection for the threshold $R=1$. The paper reports simple representative profiles rather than a Bayesian posterior, because reliable priors for $K,D,B$ and historical $s$ do not exist.
+
+The local elasticity reported in Section~7 is
+\[
+E_x=\frac{\partial\ln R}{\partial\ln x}
+\]
+for positive multiplicative parameters. At the central point the numerical values are approximately
+\[
+E_D=-1.000,\quad E_s=+0.996,\quad E_B=+0.750,\quad E_N=+0.727,
+\]
+\[
+E_{C_{\rm spatial}}=-0.250,\quad E_K=-0.057,
+\]
+with $\partial\ln R/\partial q_{\rm SGV}\approx0.114$ per unit $q$.
+
+\begin{cautionbox}
+This is a feasibility optimizer, not a historical likelihood model. It does not infer the true Eocene parameters from the fact that whales exist. That would be circular. Instead it asks whether independently defensible ranges contain non-extreme feasible profiles and how rapidly feasibility disappears under adverse perturbations.
+\end{cautionbox}
+
+% ================================================================
+\section{Model limitations and conservative choices}\label{app:limits}
+% ================================================================
+\begin{itemize}
+\item \textbf{No individual-based simulation.} The main paper is analytical and does not instantiate every birth. This is appropriate for mutation-supply and critical-path order-of-magnitude questions.
+\item \textbf{Hard-sweep bias.} Treating adaptive targets as requiring establishment and then a complete spread interval is conservative relative to overlapping sweeps, partial sweeps, polygenic frequency shifts and recombination.
+\item \textbf{Layered DAG.} Real dependencies are not synchronous layers. The layered representation deliberately compresses the graph to its longest path and therefore exposes the key serial bottleneck.
+\item \textbf{Target-size abstraction.} $B$ is not a literal count of equivalent nucleotide substitutions; it is a rate-equivalent summary of substitutions, regulatory changes, indels, loss-of-function events and other routes that can solve one adaptive problem.
+\item \textbf{Fitness effects vary.} Real $s$ values are distributed, context-dependent and can change sign with environment or genetic background. A single mean $s$ is an OOM simplification.
+\item \textbf{Demography varies.} Population size, structure and gene flow undoubtedly changed over 15 Myr. Constant $N$ is a transparent first-order approximation; stress tests probe the most important direction.
+\item \textbf{Mutation biases exist.} A specific target can be much more or less mutable than $\mu/3$. This is precisely why $B$ should be viewed as an effective mutation-rate target, not a geometric count of bases.
+\item \textbf{Stem-Cetacea genomic branches are not identical to the 15-Myr functional window.} Some mutations assigned to the stem cetacean branch may postdate the attainment of full aquatic locomotion; using all such changes to motivate $K$ can therefore overcount what had to be completed inside the modeled interval.
+\end{itemize}
+
+% ================================================================
+\addcontentsline{toc}{section}{References}
+\begin{multicols}{2}
+\begin{thebibliography}{99}
+\scriptsize
+\setlength{\itemsep}{0.25em}
+
+\bibitem{steeman2009}
+M. E. Steeman et al. ``Radiation of extant cetaceans driven by restructuring of the oceans.'' \textit{Systematic Biology} 58(6):573--585 (2009). DOI: \href{https://doi.org/10.1093/sysbio/syp060}{10.1093/sysbio/syp060}.
+
+\bibitem{suarez2023}
+M. Su\'arez-Men\'endez et al. ``Wild pedigrees inform mutation rates and historic abundance in baleen whales.'' \textit{Science} 381:990--995 (2023). DOI: \href{https://doi.org/10.1126/science.adf2160}{10.1126/science.adf2160}.
+
+\bibitem{hoelzel2023}
+A. R. Hoelzel and M. Lynch. ``The raw material of evolution.'' \textit{Science} 381:942--943 (2023). DOI: \href{https://doi.org/10.1126/science.adk0121}{10.1126/science.adk0121}. Perspective reporting the combined baleen-whale nuclear germline rate of $1.11\times10^{-8}$/bp/generation.
+
+\bibitem{alter2007}
+S. E. Alter, E. Rynes and S. R. Palumbi. ``DNA evidence for historic population size and past ecosystem impacts of gray whales.'' \textit{PNAS} 104:15162--15167 (2007). DOI: \href{https://doi.org/10.1073/pnas.0706056104}{10.1073/pnas.0706056104}.
+
+\bibitem{cerca2022}
+J. Cerca et al. ``High genomic diversity in the endangered East Greenland Svalbard Barents Sea stock of bowhead whales.'' \textit{Scientific Reports} 12:6118 (2022). DOI: \href{https://doi.org/10.1038/s41598-022-09868-5}{10.1038/s41598-022-09868-5}.
+
+\bibitem{porubsky2025}
+D. Porubsky et al. ``Human de novo mutation rates from a four-generation pedigree reference.'' \textit{Nature} 643:427--436 (2025). DOI: \href{https://doi.org/10.1038/s41586-025-08922-2}{10.1038/s41586-025-08922-2}.
+
+\bibitem{patwa2008}
+Z. Patwa and L. M. Wahl. ``The fixation probability of beneficial mutations.'' \textit{Journal of the Royal Society Interface} 5:1279--1289 (2008). DOI: \href{https://doi.org/10.1098/rsif.2008.0248}{10.1098/rsif.2008.0248}.
+
+\bibitem{pritchard2010}
+J. K. Pritchard, J. K. Pickrell and G. Coop. ``The genetics of human adaptation: hard sweeps, soft sweeps, and polygenic adaptation.'' \textit{Current Biology} 20:R208--R215 (2010). DOI: \href{https://doi.org/10.1016/j.cub.2009.11.055}{10.1016/j.cub.2009.11.055}.
+
+\bibitem{hollinger2019}
+I. H\"ollinger, P. S. Pennings and J. Hermisson. ``Polygenic adaptation: From sweeps to subtle frequency shifts.'' \textit{PLoS Genetics} 15:e1008035 (2019). DOI: \href{https://doi.org/10.1371/journal.pgen.1008035}{10.1371/journal.pgen.1008035}.
+
+\bibitem{tollis2019}
+M. Tollis et al. ``Return to the Sea, Get Huge, Beat Cancer: An Analysis of Cetacean Genomes Including an Assembly for the Humpback Whale.'' \textit{Molecular Biology and Evolution} 36:1746--1763 (2019). DOI: \href{https://doi.org/10.1093/molbev/msz099}{10.1093/molbev/msz099}.
+
+\bibitem{huelsmann2019}
+M. Huelsmann et al. ``Genes lost during the transition from land to water in cetaceans highlight genomic changes associated with aquatic adaptations.'' \textit{Science Advances} 5:eaaw6671 (2019). DOI: \href{https://doi.org/10.1126/sciadv.aaw6671}{10.1126/sciadv.aaw6671}.
+
+\bibitem{sun2022}
+L. Sun et al. ``Evolutionary genetics of flipper forelimb and hindlimb loss from limb development-related genes in cetaceans.'' \textit{BMC Genomics} 23:797 (2022). DOI: \href{https://doi.org/10.1186/s12864-022-09024-3}{10.1186/s12864-022-09024-3}.
+
+\bibitem{thewissen2006}
+J. G. M. Thewissen et al. ``Developmental basis for hind-limb loss in dolphins and origin of the cetacean bodyplan.'' \textit{PNAS} 103:8414--8418 (2006). DOI: \href{https://doi.org/10.1073/pnas.0602920103}{10.1073/pnas.0602920103}.
+
+\bibitem{dungan2017}
+S. Z. Dungan and B. S. W. Chang. ``Epistatic interactions influence terrestrial-marine functional shifts in cetacean rhodopsin.'' \textit{Proceedings of the Royal Society B} 284:20162743 (2017). DOI: \href{https://doi.org/10.1098/rspb.2016.2743}{10.1098/rspb.2016.2743}.
+
+\bibitem{lynch2020}
+M. Lynch and W.-C. Ho. ``The Limits to Estimating Population-Genetic Parameters with Temporal Data.'' \textit{Genome Biology and Evolution} 12:443--455 (2020). DOI: \href{https://doi.org/10.1093/gbe/evaa056}{10.1093/gbe/evaa056}.
+
+\bibitem{gallet2012}
+R. Gallet, T. F. Cooper, S. F. Elena and T. Lenormand. ``Measuring Selection Coefficients Below $10^{-3}$: Method, Questions, and Prospects.'' \textit{Genetics} 190:175--186 (2012). \href{https://pmc.ncbi.nlm.nih.gov/articles/PMC3249376/}{Open-access article}.
+
+\end{thebibliography}
+\end{multicols}
+
+\vfill
+{\footnotesize\color{midgray}Version date: 2026-09-03. Numerical results are deterministic from the stated equations and working values. The document is an order-of-magnitude feasibility analysis, not a posterior reconstruction of Eocene cetacean demography or genotype.}
+
+\end{document}
